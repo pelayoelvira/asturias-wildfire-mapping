@@ -78,5 +78,6 @@ POST_FIRE_WINDOW_DAYS = (10, 70)
 
 # USGS dNBR severity classes (lower bounds). np.digitize with DNBR_BINS gives
 # 0 = unburnt, 1 = low, 2 = moderate-low, 3 = moderate-high, 4 = high.
+# Source: Key, C.H. & Benson, N.C. (2006).
 DNBR_BINS = [0.10, 0.27, 0.44, 0.66]
 DNBR_CLASS_NAMES = ["unburnt", "low", "moderate-low", "moderate-high", "high"]
