@@ -1,5 +1,5 @@
 [workspace]
-authors = ["Pelayo Elvira Sánchez <pelayoes@protonmail.com>"]
+authors = ["Pelayo Elvira Sánchez"]
 channels = ['conda-forge']
 name = "asturias-wildfire-mapping"
 platforms = ['linux-64']

@@ -1,0 +1,82 @@
+"""Project-wide parameters.
+
+Every threshold, CRS, path and URL used by the pipeline lives here, so that
+changing a criterion (e.g. the 100 m exposure buffer) means editing one line.
+"""
+
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+# Project root = parent of src/. Resolved from this file, so scripts work
+# regardless of the current working directory.
+ROOT_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT_DIR / "data"
+RAW_DIR = DATA_DIR / "raw"  # downloads, untouched
+INTERIM_DIR = DATA_DIR / "interim"  # cleaned intermediate files
+PROCESSED_DIR = DATA_DIR / "processed"  # final tables, rasters, publication layers
+
+# ---------------------------------------------------------------------------
+# Coordinate reference systems
+# ---------------------------------------------------------------------------
+# Course rule: geographic CRS to store/exchange, projected CRS to measure.
+CRS_STORAGE = "EPSG:4326"  # WGS84 lon/lat, also what OGC API (CRS84) serves
+CRS_METRIC = "EPSG:25830"  # ETRS89 / UTM 30N: metres, for areas, buffers, distances
+
+# Bounding box of Asturias in EPSG:4326 (lon_min, lat_min, lon_max, lat_max),
+# with a small margin. Used only as a coarse pre-filter (downloads, STAC
+# searches); the exact filter is done with the municipal boundaries.
+ASTURIAS_BBOX = (-7.25, 42.85, -4.45, 43.70)
+ASTURIAS_PROVINCE_CODE = "33"  # INE province code, prefix of municipality codes
+
+# ---------------------------------------------------------------------------
+# Study criteria (see README / defense)
+# ---------------------------------------------------------------------------
+YEAR_START = 2017  # first full year of Sentinel-2 A+B coverage
+YEAR_END = 2025
+MIN_FIRE_AREA_HA = 30  # EFFIS mapping threshold: inventory
+LARGE_FIRE_AREA_HA = 500  # official large wildfire (GIF): severity analysis
+EXPOSURE_BUFFER_M = 100  # wildland-urban interface strip around the perimeter
+
+# ---------------------------------------------------------------------------
+# Data sources
+# ---------------------------------------------------------------------------
+EFFIS_URL = (
+    "https://forest-fire.emergency.copernicus.eu/downloads/"
+    "data.request.form/effis_layer.zip"
+)
+IGN_OGC_API_URL = "https://api-features.ign.es/"
+CATASTRO_BU_ATOM_URL = (
+    "https://www.catastro.hacienda.gob.es/INSPIRE/buildings/ES.SDGC.BU.atom.xml"
+)
+STAC_URL = "https://earth-search.aws.element84.com/v1"
+
+# ---------------------------------------------------------------------------
+# Sentinel-2 severity (dNBR) parameters
+# ---------------------------------------------------------------------------
+# Collection 1 L2A: reprocessed, consistent archive. Reflectance scale/offset
+# must be read from each item's raster:bands metadata (offset can be -0.1
+# for processing baseline >= 04.00), not hard-coded.
+STAC_COLLECTION = "sentinel-2-c1-l2a"
+S2_RESOLUTION_M = 20  # native resolution of B8A and B12, no resampling needed
+# Earth Search asset names: B8A = narrow NIR, B12 = SWIR2, SCL = scene classes.
+S2_BANDS = {"nir": "nir08", "swir2": "swir22", "scl": "scl"}
+
+MAX_CLOUD_COVER = 30  # % (eo:cloud_cover), scene-level pre-filter; SCL masks the rest
+# SCL classes kept as valid pixels: 4 vegetation, 5 bare soil, 6 water, 11 snow.
+# Dropped: 0 no data, 1 saturated, 2 dark, 3 cloud shadow, 7 unclassified,
+# 8-9 cloud, 10 cirrus.
+SCL_VALID_CLASSES = [4, 5, 6, 11]
+
+# Time windows for the median composites, in days relative to the fire date
+# (EFFIS start date). Pre: the weeks just before the fire. Post: skip the first
+# days (fire may still be active, smoke) and cover the following weeks, before
+# vegetation regrowth hides the burn. To be validated in Phase 1.2.
+PRE_FIRE_WINDOW_DAYS = (-60, -1)
+POST_FIRE_WINDOW_DAYS = (10, 70)
+
+# USGS dNBR severity classes (lower bounds). np.digitize with DNBR_BINS gives
+# 0 = unburnt, 1 = low, 2 = moderate-low, 3 = moderate-high, 4 = high.
+DNBR_BINS = [0.10, 0.27, 0.44, 0.66]
+DNBR_CLASS_NAMES = ["unburnt", "low", "moderate-low", "moderate-high", "high"]
