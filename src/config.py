@@ -35,6 +35,9 @@ ASTURIAS_PROVINCE_CODE = "33"  # INE province code, prefix of municipality codes
 # ---------------------------------------------------------------------------
 YEAR_START = 2017  # first full year of Sentinel-2 A+B coverage
 YEAR_END = 2025
+# Size thresholds apply to the whole EFFIS perimeter (also the part outside
+# Asturias): a large fire is a physical event, regardless of borders. Areas
+# reported per municipality and the dNBR use only the part inside Asturias.
 MIN_FIRE_AREA_HA = 30  # EFFIS mapping threshold: inventory
 LARGE_FIRE_AREA_HA = 500  # official large wildfire (GIF): severity analysis
 EXPOSURE_BUFFER_M = 100  # wildland-urban interface strip around the perimeter
@@ -63,7 +66,13 @@ S2_RESOLUTION_M = 20  # native resolution of B8A and B12, no resampling needed
 # Earth Search asset names: B8A = narrow NIR, B12 = SWIR2, SCL = scene classes.
 S2_BANDS = {"nir": "nir08", "swir2": "swir22", "scl": "scl"}
 
-MAX_CLOUD_COVER = 30  # % (eo:cloud_cover), scene-level pre-filter; SCL masks the rest
+# Scene selection. eo:cloud_cover refers to the whole 110 km tile and is not
+# reliable over a fire (Valdés 2023: a tile with 37 % cloud had 0 % valid pixels
+# over the fire, one with 24 % had 97 %). It is only a loose pre-filter to skip
+# fully clouded tiles; dates are chosen by the share of valid SCL pixels inside
+# the fire bbox.
+MAX_CLOUD_COVER = 90  # %, eo:cloud_cover of the tile (loose pre-filter)
+MIN_VALID_FRACTION = 0.5  # share of valid SCL pixels in the fire bbox to use a date
 # SCL classes kept as valid pixels: 2 dark area, 4 vegetation, 5 bare soil, 6 water.
 # Dropped: 0 no data, 1 saturated, 3 cloud shadow, 7 unclassified, 8-9 cloud,
 # 10 cirrus, 11 snow.
@@ -77,7 +86,8 @@ SCL_VALID_CLASSES = [2, 4, 5, 6]
 # Time windows for the median composites, in days relative to the fire date
 # (EFFIS start date). Pre: the weeks just before the fire. Post: skip the first
 # days (fire may still be active, smoke) and cover the following weeks, before
-# vegetation regrowth hides the burn. To be validated in Phase 1.2.
+# vegetation regrowth hides the burn. Checked on Valdés 2023: 5 usable dates in
+# each window.
 PRE_FIRE_WINDOW_DAYS = (-60, -1)
 POST_FIRE_WINDOW_DAYS = (10, 70)
 
