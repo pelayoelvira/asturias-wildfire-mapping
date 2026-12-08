@@ -64,10 +64,15 @@ S2_RESOLUTION_M = 20  # native resolution of B8A and B12, no resampling needed
 S2_BANDS = {"nir": "nir08", "swir2": "swir22", "scl": "scl"}
 
 MAX_CLOUD_COVER = 30  # % (eo:cloud_cover), scene-level pre-filter; SCL masks the rest
-# SCL classes kept as valid pixels: 4 vegetation, 5 bare soil, 6 water, 11 snow.
-# Dropped: 0 no data, 1 saturated, 2 dark, 3 cloud shadow, 7 unclassified,
-# 8-9 cloud, 10 cirrus.
-SCL_VALID_CLASSES = [4, 5, 6, 11]
+# SCL classes kept as valid pixels: 2 dark area, 4 vegetation, 5 bare soil, 6 water.
+# Dropped: 0 no data, 1 saturated, 3 cloud shadow, 7 unclassified, 8-9 cloud,
+# 10 cirrus, 11 snow.
+# - 2 is kept because charred ground gets labelled as "dark": in the Valdés 2023
+#   fire, 15 % of the burnt area was class 2 on the first clear post-fire date
+#   (0 % outside the perimeter). Masking it would remove the most burnt pixels.
+# - 11 is dropped because snow has a high NBR: snow in the pre-fire image would
+#   give a high dNBR and a false "high severity" pixel.
+SCL_VALID_CLASSES = [2, 4, 5, 6]
 
 # Time windows for the median composites, in days relative to the fire date
 # (EFFIS start date). Pre: the weeks just before the fire. Post: skip the first
@@ -81,3 +86,13 @@ POST_FIRE_WINDOW_DAYS = (10, 70)
 # Source: Key, C.H. & Benson, N.C. (2006).
 DNBR_BINS = [0.10, 0.27, 0.44, 0.66]
 DNBR_CLASS_NAMES = ["unburnt", "low", "moderate-low", "moderate-high", "high"]
+
+# ---------------------------------------------------------------------------
+# Figures
+# ---------------------------------------------------------------------------
+# Fire perimeter style on imagery: cyan line with a black halo
+# (matplotlib.patheffects), readable over both green vegetation and red burns.
+PERIMETER_COLOR = "cyan"
+PERIMETER_WIDTH = 1.8
+PERIMETER_HALO_COLOR = "black"
+PERIMETER_HALO_WIDTH = 3.5  # total stroke width of the halo, drawn under the line
