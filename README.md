@@ -1,6 +1,6 @@
 # Wildfire mapping in Asturias (2017–2025)
 
-> Master's final project — *Obtención y transformación de información geoespacial* (UPM, 2026-27).
+> Master's project for the subject *Obtención y transformación de información geoespacial* (UPM, 2026-27).
 > **Status:** work in progress.
 
 ## Goal
