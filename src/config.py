@@ -25,6 +25,10 @@ EFFIS_BBOX_FILE = RAW_DIR / "effis" / "effis_asturias_bbox.parquet"
 # IGN municipal boundaries of Asturias, as served by the OGC API (CRS84)
 IGN_MUNICIPALITIES_FILE = RAW_DIR / "ign" / "municipalities_asturias.parquet"
 
+# Cadastre buildings: one zip per municipality + an index table (codes, CRS, files)
+CATASTRO_DIR = RAW_DIR / "catastro"
+CATASTRO_INDEX_FILE = CATASTRO_DIR / "municipalities_index.csv"
+
 # ---------------------------------------------------------------------------
 # Coordinate reference systems
 # ---------------------------------------------------------------------------
@@ -66,6 +70,11 @@ ASTURIAS_N_MUNICIPALITIES = 78  # used to check the download is complete
 CATASTRO_BU_ATOM_URL = (
     "https://www.catastro.hacienda.gob.es/INSPIRE/buildings/ES.SDGC.BU.atom.xml"
 )
+# Asturias is split between two Cadastre territorial offices: 33 Oviedo, 52 Gijón
+CATASTRO_OFFICES = ("33", "52")
+# Cadastre code -> INE code: "33" + last 3 digits (checked against IGN names),
+# except Oviedo, which the Cadastre codes as 33900
+CATASTRO_TO_INE_EXCEPTIONS = {"33900": "33044"}
 STAC_URL = "https://earth-search.aws.element84.com/v1"
 
 # ---------------------------------------------------------------------------

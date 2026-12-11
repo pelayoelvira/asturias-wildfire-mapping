@@ -26,7 +26,10 @@ def download_file(url: str, dest: Path, force: bool = False) -> Path:
     try:
         with requests.get(url, stream=True, timeout=60) as r:
             r.raise_for_status()
-            expected = int(r.headers.get("Content-Length", 0))
+            # Content-Length counts the bytes on the wire: only comparable with the
+            # file when the response is not compressed in transit (e.g. gzip)
+            compressed = r.headers.get("Content-Encoding", "identity") != "identity"
+            expected = 0 if compressed else int(r.headers.get("Content-Length", 0))
             with open(part, "wb") as f:
                 for chunk in r.iter_content(chunk_size=1 << 20):  # 1 MB
                     f.write(chunk)
