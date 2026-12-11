@@ -17,6 +17,14 @@ RAW_DIR = DATA_DIR / "raw"  # downloads, untouched
 INTERIM_DIR = DATA_DIR / "interim"  # cleaned intermediate files
 PROCESSED_DIR = DATA_DIR / "processed"  # final tables, rasters, publication layers
 
+# EFFIS: full European archive (zip) and the Asturias bbox subset extracted from it
+EFFIS_ZIP = RAW_DIR / "effis" / "effis_layer.zip"
+EFFIS_SHP_IN_ZIP = "effis_layer/modis.ba.poly.shp"
+EFFIS_BBOX_FILE = RAW_DIR / "effis" / "effis_asturias_bbox.parquet"
+
+# IGN municipal boundaries of Asturias, as served by the OGC API (CRS84)
+IGN_MUNICIPALITIES_FILE = RAW_DIR / "ign" / "municipalities_asturias.parquet"
+
 # ---------------------------------------------------------------------------
 # Coordinate reference systems
 # ---------------------------------------------------------------------------
@@ -50,6 +58,11 @@ EFFIS_URL = (
     "data.request.form/effis_layer.zip"
 )
 IGN_OGC_API_URL = "https://api-features.ign.es/"
+IGN_COLLECTION = "administrativeunit"
+# Filters applied by the server: NUTS3 code of Asturias and municipal level only
+IGN_ASTURIAS_FILTER = {"codnut3": "ES120", "nationallevelname": "Municipio"}
+IGN_PAGE_LIMIT = 50  # features per request; the rest is fetched through "next" links
+ASTURIAS_N_MUNICIPALITIES = 78  # used to check the download is complete
 CATASTRO_BU_ATOM_URL = (
     "https://www.catastro.hacienda.gob.es/INSPIRE/buildings/ES.SDGC.BU.atom.xml"
 )
